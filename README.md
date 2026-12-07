@@ -35,3 +35,7 @@ TechStoreManager/
 ├── Data/           # File cơ sở dữ liệu cục bộ (techstore.db)
 ├── Program.cs      # Điểm khởi chạy ứng dụng
 └── README.md       # Tài liệu giới thiệu dự án
+
+<img width="1917" height="1078" alt="image" src="https://github.com/user-attachments/assets/f40a9b90-f739-431b-bdca-91ae4bbc5033" />
+
+<img width="1917" height="1078" alt="image" src="https://github.com/user-attachments/assets/59dc69bb-2f4b-497d-b550-da40f54f2897" />
