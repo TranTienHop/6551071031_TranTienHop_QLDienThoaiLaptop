@@ -25,17 +25,7 @@
 7. **Thống kê & Xuất báo cáo (`FrmReport`):** Thống kê doanh thu, lợi nhuận theo khoảng thời gian, danh sách sản phẩm bán chạy, hàng tồn kho thấp và hỗ trợ xuất báo cáo ra file CSV.
 
 ---
+<img width="1917" height="1078" alt="image" src="https://github.com/user-attachments/assets/15aca468-2385-4ae2-9b04-755caef8cdf9" />
 
-## Cấu trúc thư mục dự án
-```text
-TechStoreManager/
-├── Forms/          # Giao diện 8 màn hình chức năng (WinForms)
-├── Models/         # Các lớp thực thể (Account, Product, Customer, Order, StockReceipt)
-├── Services/       # Kết nối và khởi tạo cơ sở dữ liệu SQLite (DatabaseService)
-├── Data/           # File cơ sở dữ liệu cục bộ (techstore.db)
-├── Program.cs      # Điểm khởi chạy ứng dụng
-└── README.md       # Tài liệu giới thiệu dự án
+<img width="1917" height="1078" alt="image" src="https://github.com/user-attachments/assets/5aa7ea56-1c59-42b3-ac0a-ecc7c810882e" />
 
-<img width="1917" height="1078" alt="image" src="https://github.com/user-attachments/assets/f40a9b90-f739-431b-bdca-91ae4bbc5033" />
-
-<img width="1917" height="1078" alt="image" src="https://github.com/user-attachments/assets/59dc69bb-2f4b-497d-b550-da40f54f2897" />
