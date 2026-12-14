@@ -82,6 +82,7 @@ namespace _6551071031_TranTienHop_QLDienThoaiLaptop.UserControls
             lblSelectedQtyLabel = new Label();
             dgvCart = new DataGridView();
             colCartProductName = new DataGridViewTextBoxColumn();
+            colCartImei = new DataGridViewTextBoxColumn();
             colCartQty = new DataGridViewTextBoxColumn();
             colCartUnitPrice = new DataGridViewTextBoxColumn();
             colCartLineTotal = new DataGridViewTextBoxColumn();
@@ -702,7 +703,7 @@ namespace _6551071031_TranTienHop_QLDienThoaiLaptop.UserControls
             dgvCart.ColumnHeadersDefaultCellStyle = dgvHeaderStyle;
             dgvCart.ColumnHeadersHeight = 38;
             dgvCart.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
-            dgvCart.Columns.AddRange(new DataGridViewColumn[] { colCartProductName, colCartQty, colCartUnitPrice, colCartLineTotal });
+            dgvCart.Columns.AddRange(new DataGridViewColumn[] { colCartProductName, colCartImei, colCartQty, colCartUnitPrice, colCartLineTotal });
             dgvCellStyle.BackColor = Color.White;
             dgvCellStyle.Font = new Font("Segoe UI", 9.5F);
             dgvCellStyle.ForeColor = Color.FromArgb(15, 23, 42);
@@ -725,25 +726,32 @@ namespace _6551071031_TranTienHop_QLDienThoaiLaptop.UserControls
             colCenterStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
             colRightStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
 
-            colCartProductName.FillWeight = 130F;
-            colCartProductName.HeaderText = "Tên sản phẩm";
+            colCartProductName.FillWeight = 110F;
+            colCartProductName.HeaderText = "Sản phẩm";
             colCartProductName.Name = "colCartProductName";
             colCartProductName.ReadOnly = true;
 
+            colCartImei.DefaultCellStyle = colCenterStyle;
+            colCartImei.FillWeight = 95F;
+            colCartImei.HeaderText = "IMEI/Serial";
+            colCartImei.Name = "colCartImei";
+            colCartImei.ReadOnly = true;
+
             colCartQty.DefaultCellStyle = colCenterStyle;
-            colCartQty.FillWeight = 42F;
+            colCartQty.FillWeight = 30F;
             colCartQty.HeaderText = "SL";
             colCartQty.Name = "colCartQty";
             colCartQty.ReadOnly = true;
+            colCartQty.Visible = false;
 
             colCartUnitPrice.DefaultCellStyle = colRightStyle;
-            colCartUnitPrice.FillWeight = 85F;
+            colCartUnitPrice.FillWeight = 70F;
             colCartUnitPrice.HeaderText = "Đơn giá";
             colCartUnitPrice.Name = "colCartUnitPrice";
             colCartUnitPrice.ReadOnly = true;
 
             colCartLineTotal.DefaultCellStyle = colRightStyle;
-            colCartLineTotal.FillWeight = 90F;
+            colCartLineTotal.FillWeight = 75F;
             colCartLineTotal.HeaderText = "Thành tiền";
             colCartLineTotal.Name = "colCartLineTotal";
             colCartLineTotal.ReadOnly = true;
@@ -1043,6 +1051,7 @@ namespace _6551071031_TranTienHop_QLDienThoaiLaptop.UserControls
         private Label lblCartCountBadge;
         private DataGridView dgvCart;
         private DataGridViewTextBoxColumn colCartProductName;
+        private DataGridViewTextBoxColumn colCartImei;
         private DataGridViewTextBoxColumn colCartQty;
         private DataGridViewTextBoxColumn colCartUnitPrice;
         private DataGridViewTextBoxColumn colCartLineTotal;

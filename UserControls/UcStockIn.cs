@@ -30,9 +30,9 @@ namespace _6551071031_TranTienHop_QLDienThoaiLaptop.UserControls
             cboSupplier.SelectedIndex = 0;
             cboSelectProduct.SelectedIndex = 0;
 
-            dgvStockInItems.Rows.Add("SP001", "iPhone 16 Pro Max 256GB Titan", "8", "29.500.000 đ", "236.000.000 đ");
-            dgvStockInItems.Rows.Add("SP004", "MacBook Air M3 13 inch 16GB/512GB", "5", "28.900.000 đ", "144.500.000 đ");
-            dgvStockInItems.Rows.Add("SP007", "Xiaomi 14 Ultra 5G 512GB", "5", "21.900.000 đ", "109.500.000 đ");
+            dgvStockInItems.Rows.Add("SP001", "iPhone 16 Pro Max 256GB Titan", "356938103018801", "1", "29.500.000 đ", "29.500.000 đ");
+            dgvStockInItems.Rows.Add("SP004", "MacBook Air M3 13 inch 16GB/512GB", "C02YQ0AIR801", "1", "28.900.000 đ", "28.900.000 đ");
+            dgvStockInItems.Rows.Add("SP007", "Xiaomi 14 Ultra 5G 512GB", "861234567890801", "1", "21.900.000 đ", "21.900.000 đ");
         }
 
         private void RegisterEvents()
@@ -41,12 +41,22 @@ namespace _6551071031_TranTienHop_QLDienThoaiLaptop.UserControls
             cboSelectProduct.SelectedIndexChanged += CboSelectProduct_SelectedIndexChanged;
             txtUnitPrice.KeyPress += MoneyHelper.AllowDigitsOnly;
             txtUnitPrice.Leave += MoneyHelper.FormatOnLeave;
+            txtImei.KeyDown += TxtImei_KeyDown;
 
             btnAddProduct.Click += BtnAddProduct_Click;
             btnRemoveLine.Click += BtnRemoveLine_Click;
             dgvStockInItems.KeyDown += DgvStockInItems_KeyDown;
             btnSaveReceipt.Click += BtnSaveReceipt_Click;
             btnCancelReceipt.Click += BtnCancelReceipt_Click;
+        }
+
+        private void TxtImei_KeyDown(object? sender, KeyEventArgs e)
+        {
+            if (e.KeyCode == Keys.Enter)
+            {
+                BtnAddProduct_Click(sender, e);
+                e.SuppressKeyPress = true;
+            }
         }
 
         private void TxtSearchProduct_TextChanged(object? sender, EventArgs e)
@@ -101,6 +111,22 @@ namespace _6551071031_TranTienHop_QLDienThoaiLaptop.UserControls
                 return;
             }
 
+            var imei = ImeiStore.Normalize(txtImei.Text);
+            if (!ImeiStore.IsValidFormat(imei))
+            {
+                MessageBox.Show("Vui lòng nhập IMEI/Serial hợp lệ (8-20 ký tự chữ/số).", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                txtImei.Focus();
+                return;
+            }
+
+            if (ImeiStore.Exists(imei) || GridContainsImei(imei))
+            {
+                MessageBox.Show($"IMEI/Serial \"{imei}\" đã tồn tại. Mỗi máy chỉ được nhập một lần.", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                txtImei.Focus();
+                txtImei.SelectAll();
+                return;
+            }
+
             var unitPrice = MoneyHelper.Parse(txtUnitPrice.Text);
             if (unitPrice <= 0)
             {
@@ -109,24 +135,16 @@ namespace _6551071031_TranTienHop_QLDienThoaiLaptop.UserControls
                 return;
             }
 
-            var quantity = (int)nudQuantity.Value;
-            var row = dgvStockInItems.Rows.Cast<DataGridViewRow>()
-                .FirstOrDefault(r => Equals(r.Cells[colStockProductId.Index].Value, productId));
-
-            if (row == null)
-            {
-                dgvStockInItems.Rows.Add(productId, productName, quantity.ToString(), MoneyHelper.ToMoney(unitPrice), MoneyHelper.ToMoney(unitPrice * quantity));
-            }
-            else
-            {
-                quantity += MoneyHelper.ParseInt(row.Cells[colStockQty.Index].Value?.ToString());
-                row.Cells[colStockQty.Index].Value = quantity.ToString();
-                row.Cells[colStockUnitPrice.Index].Value = MoneyHelper.ToMoney(unitPrice);
-                row.Cells[colStockLineTotal.Index].Value = MoneyHelper.ToMoney(unitPrice * quantity);
-            }
-
-            nudQuantity.Value = nudQuantity.Minimum;
+            dgvStockInItems.Rows.Add(productId, productName, imei, "1", MoneyHelper.ToMoney(unitPrice), MoneyHelper.ToMoney(unitPrice));
+            txtImei.Clear();
+            txtImei.Focus();
             RecalculateTotals();
+        }
+
+        private bool GridContainsImei(string imei)
+        {
+            return GetItemRows().Any(r =>
+                string.Equals(r.Cells[colStockImei.Index].Value?.ToString(), imei, StringComparison.OrdinalIgnoreCase));
         }
 
         private void BtnRemoveLine_Click(object? sender, EventArgs e)
@@ -172,7 +190,8 @@ namespace _6551071031_TranTienHop_QLDienThoaiLaptop.UserControls
                 return;
             }
 
-            if (GetItemRows().Count == 0)
+            var rows = GetItemRows();
+            if (rows.Count == 0)
             {
                 MessageBox.Show("Phiếu nhập chưa có sản phẩm nào.", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
@@ -185,13 +204,36 @@ namespace _6551071031_TranTienHop_QLDienThoaiLaptop.UserControls
                 return;
             }
 
-            var message = $"Lưu phiếu nhập {txtStockInId.Text}?\nTổng số lượng: {lblTotalQtyValue.Text}\nTổng tiền: {lblTotalAmountValue.Text}";
+            foreach (var row in rows)
+            {
+                var imei = row.Cells[colStockImei.Index].Value?.ToString() ?? string.Empty;
+                if (ImeiStore.Exists(imei))
+                {
+                    MessageBox.Show($"IMEI/Serial \"{imei}\" đã có trong kho. Không thể lưu phiếu nhập trùng.", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+            }
+
+            var message = $"Lưu phiếu nhập {txtStockInId.Text}?\nTổng số máy (IMEI): {lblTotalQtyValue.Text}\nTổng tiền: {lblTotalAmountValue.Text}";
             if (MessageBox.Show(message, "Xác nhận", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
             {
                 return;
             }
 
-            MessageBox.Show("Lưu phiếu nhập thành công.", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            foreach (var row in rows)
+            {
+                var productId = row.Cells[colStockProductId.Index].Value?.ToString() ?? string.Empty;
+                var productName = row.Cells[colStockProductName.Index].Value?.ToString() ?? string.Empty;
+                var imei = row.Cells[colStockImei.Index].Value?.ToString() ?? string.Empty;
+                var error = ImeiStore.TryAdd(imei, productId, productName, dtpImportDate.Value.Date);
+                if (error != null)
+                {
+                    MessageBox.Show(error, "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+            }
+
+            MessageBox.Show($"Lưu phiếu nhập thành công.\nĐã thêm {rows.Count} máy theo IMEI/Serial vào kho.", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
             _receiptSequence++;
             ResetReceipt();
         }
@@ -214,17 +256,17 @@ namespace _6551071031_TranTienHop_QLDienThoaiLaptop.UserControls
             dtpImportDate.Value = DateTime.Today;
             cboSupplier.SelectedIndex = 0;
             txtSearchProduct.Clear();
-            nudQuantity.Value = nudQuantity.Minimum;
+            txtImei.Clear();
             RecalculateTotals();
         }
 
         private void RecalculateTotals()
         {
             var rows = GetItemRows();
-            var totalQty = rows.Sum(r => MoneyHelper.ParseInt(r.Cells[colStockQty.Index].Value?.ToString()));
+            var totalQty = rows.Count;
             var totalAmount = rows.Sum(r => MoneyHelper.Parse(r.Cells[colStockLineTotal.Index].Value?.ToString()));
 
-            lblTotalQtyValue.Text = $"{totalQty} sản phẩm";
+            lblTotalQtyValue.Text = $"{totalQty} máy (IMEI)";
             lblTotalAmountValue.Text = MoneyHelper.ToNumber(totalAmount) + " VNĐ";
         }
 

@@ -1,33 +1,11 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
+using _6551071031_TranTienHop_QLDienThoaiLaptop.Helpers;
 
 namespace _6551071031_TranTienHop_QLDienThoaiLaptop.UserControls
 {
     public partial class UcCustomer : UserControl
     {
-        private readonly Dictionary<string, string> _invoiceCustomers = new(StringComparer.OrdinalIgnoreCase)
-        {
-            ["HD-261207-01"] = "KH001",
-            ["HD-261207-02"] = "KH002",
-            ["HD-261207-03"] = "KH003",
-            ["HD-261207-04"] = "KH004",
-            ["HD-261207-05"] = "KH005"
-        };
-
-        private readonly Dictionary<string, List<(string Product, DateTime PurchaseDate, int WarrantyMonths)>> _warrantyHistory = new()
-        {
-            ["KH001"] = new()
-            {
-                ("iPhone 16 Pro Max 256GB Titan", new DateTime(2026, 10, 15), 12),
-                ("MacBook Air M3 13 inch 16GB/512GB", new DateTime(2025, 3, 2), 12),
-                ("Dell XPS 13 9340 Core Ultra 7", new DateTime(2026, 11, 20), 24)
-            },
-            ["KH002"] = new() { ("MacBook Air M3 13 inch 16GB/512GB", new DateTime(2026, 12, 7), 12) },
-            ["KH003"] = new() { ("MacBook Pro 14 M3 Pro 18GB/512GB", new DateTime(2026, 12, 7), 12) },
-            ["KH004"] = new() { ("Samsung Galaxy S24 Ultra 256GB", new DateTime(2026, 12, 7), 12) },
-            ["KH005"] = new() { ("Xiaomi 14 Ultra 5G 512GB", new DateTime(2026, 12, 7), 18) }
-        };
-
         public UcCustomer()
         {
             InitializeComponent();
@@ -43,9 +21,12 @@ namespace _6551071031_TranTienHop_QLDienThoaiLaptop.UserControls
             dgvCustomers.Rows.Add("KH004", "Phạm Quốc Bảo", "0934 555 222", "bao.pham@yahoo.com", "19/10/2026");
             dgvCustomers.Rows.Add("KH005", "Võ Ngọc Hân", "0977 889 900", "han.vo@gmail.com", "02/12/2026");
 
-            dgvWarrantyHistory.Rows.Add("iPhone 16 Pro Max 256GB Titan", "15/10/2026", "12 tháng", "15/10/2027", "Còn bảo hành");
-            dgvWarrantyHistory.Rows.Add("MacBook Air M3 13 inch 16GB/512GB", "02/03/2025", "12 tháng", "02/03/2026", "Hết bảo hành");
-            dgvWarrantyHistory.Rows.Add("Dell XPS 13 9340 Core Ultra 7", "20/11/2026", "24 tháng", "20/11/2028", "Còn bảo hành");
+            // Hiển thị mẫu theo IMEI đã seed (KH001)
+            FillWarrantyGrid(ImeiStore.GetSoldByPhone("0909123456"));
+            lblWNameValue.Text = "Nguyễn Minh Tuấn";
+            lblWPhoneValue.Text = "0909 123 456";
+            lblWEmailValue.Text = "tuan.nguyen@gmail.com";
+            lblWInvoiceValue.Text = "Theo IMEI đã bán";
         }
 
         private void RegisterEvents()
@@ -178,38 +159,97 @@ namespace _6551071031_TranTienHop_QLDienThoaiLaptop.UserControls
             var keyword = txtWarrantySearch.Text.Trim();
             if (keyword.Length == 0)
             {
-                MessageBox.Show("Vui lòng nhập mã hóa đơn hoặc số điện thoại.", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("Vui lòng nhập IMEI/Serial, mã hóa đơn hoặc số điện thoại.", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 txtWarrantySearch.Focus();
                 return;
             }
 
-            var customerRow = FindCustomerByInvoice(keyword) ?? FindCustomerByPhone(keyword);
-            if (customerRow == null)
+            // 1) Tra theo IMEI/Serial — còn/hết hạn theo ngày mua
+            var byImei = ImeiStore.Find(keyword);
+            if (byImei != null)
             {
-                ClearWarrantyInfo();
-                MessageBox.Show("Không tìm thấy khách hàng với thông tin đã nhập.", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                if (byImei.Status != DeviceUnitStatus.Sold || byImei.SoldDate is null)
+                {
+                    ClearWarrantyInfo();
+                    MessageBox.Show($"IMEI/Serial \"{byImei.Imei}\" đang trong kho, chưa bán nên chưa có bảo hành theo ngày mua.", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    return;
+                }
+
+                lblWNameValue.Text = byImei.CustomerName ?? "-";
+                lblWPhoneValue.Text = byImei.CustomerPhone ?? "-";
+                lblWEmailValue.Text = FindCustomerEmailByPhone(byImei.CustomerPhone) ?? "-";
+                lblWInvoiceValue.Text = byImei.InvoiceId ?? "-";
+                FillWarrantyGrid(new[] { byImei });
                 return;
             }
 
-            var customerId = customerRow.Cells[colCustId.Index].Value?.ToString() ?? string.Empty;
-            lblWNameValue.Text = customerRow.Cells[colCustName.Index].Value?.ToString();
-            lblWPhoneValue.Text = customerRow.Cells[colCustPhone.Index].Value?.ToString();
-            lblWEmailValue.Text = customerRow.Cells[colCustEmail.Index].Value?.ToString();
-            lblWInvoiceValue.Text = _invoiceCustomers.FirstOrDefault(p => p.Value == customerId).Key ?? "Chưa có hóa đơn";
-
-            dgvWarrantyHistory.Rows.Clear();
-            if (_warrantyHistory.TryGetValue(customerId, out var items))
+            // 2) Tra theo mã hóa đơn
+            var byInvoice = ImeiStore.GetSoldByInvoice(keyword);
+            if (byInvoice.Count > 0)
             {
-                foreach (var item in items)
+                var first = byInvoice[0];
+                lblWNameValue.Text = first.CustomerName ?? "-";
+                lblWPhoneValue.Text = first.CustomerPhone ?? "-";
+                lblWEmailValue.Text = FindCustomerEmailByPhone(first.CustomerPhone) ?? "-";
+                lblWInvoiceValue.Text = first.InvoiceId ?? keyword;
+                FillWarrantyGrid(byInvoice);
+                return;
+            }
+
+            // 3) Tra theo SĐT khách hàng
+            var phoneDigits = DigitsOnly(keyword);
+            if (phoneDigits.Length >= 9)
+            {
+                var byPhone = ImeiStore.GetSoldByPhone(phoneDigits);
+                var customerRow = FindCustomerByPhone(keyword);
+                if (byPhone.Count > 0 || customerRow != null)
                 {
-                    var expiryDate = item.PurchaseDate.AddMonths(item.WarrantyMonths);
-                    dgvWarrantyHistory.Rows.Add(
-                        item.Product,
-                        item.PurchaseDate.ToString("dd/MM/yyyy"),
-                        $"{item.WarrantyMonths} tháng",
-                        expiryDate.ToString("dd/MM/yyyy"),
-                        expiryDate >= DateTime.Today ? "Còn bảo hành" : "Hết bảo hành");
+                    if (customerRow != null)
+                    {
+                        lblWNameValue.Text = customerRow.Cells[colCustName.Index].Value?.ToString();
+                        lblWPhoneValue.Text = customerRow.Cells[colCustPhone.Index].Value?.ToString();
+                        lblWEmailValue.Text = customerRow.Cells[colCustEmail.Index].Value?.ToString();
+                    }
+                    else
+                    {
+                        var first = byPhone[0];
+                        lblWNameValue.Text = first.CustomerName ?? "-";
+                        lblWPhoneValue.Text = first.CustomerPhone ?? "-";
+                        lblWEmailValue.Text = "-";
+                    }
+
+                    lblWInvoiceValue.Text = byPhone.FirstOrDefault()?.InvoiceId ?? "Chưa có hóa đơn IMEI";
+                    FillWarrantyGrid(byPhone);
+                    if (byPhone.Count == 0)
+                    {
+                        MessageBox.Show("Khách hàng chưa có máy nào được bán theo IMEI.", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    }
+                    return;
                 }
+            }
+
+            ClearWarrantyInfo();
+            MessageBox.Show("Không tìm thấy thông tin bảo hành với dữ liệu đã nhập.", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+
+        private void FillWarrantyGrid(IEnumerable<DeviceUnit> units)
+        {
+            dgvWarrantyHistory.Rows.Clear();
+            foreach (var item in units)
+            {
+                if (item.SoldDate is null)
+                {
+                    continue;
+                }
+
+                var expiryDate = item.SoldDate.Value.AddMonths(item.WarrantyMonths);
+                dgvWarrantyHistory.Rows.Add(
+                    item.ProductName,
+                    item.Imei,
+                    item.SoldDate.Value.ToString("dd/MM/yyyy"),
+                    $"{item.WarrantyMonths} tháng",
+                    expiryDate.ToString("dd/MM/yyyy"),
+                    item.WarrantyStatusText);
             }
         }
 
@@ -222,11 +262,10 @@ namespace _6551071031_TranTienHop_QLDienThoaiLaptop.UserControls
             dgvWarrantyHistory.Rows.Clear();
         }
 
-        private DataGridViewRow? FindCustomerByInvoice(string invoiceId)
+        private string? FindCustomerEmailByPhone(string? phone)
         {
-            return _invoiceCustomers.TryGetValue(invoiceId, out var customerId)
-                ? dgvCustomers.Rows.Cast<DataGridViewRow>().FirstOrDefault(r => Equals(r.Cells[colCustId.Index].Value, customerId))
-                : null;
+            var row = FindCustomerByPhone(phone ?? string.Empty);
+            return row?.Cells[colCustEmail.Index].Value?.ToString();
         }
 
         private DataGridViewRow? FindCustomerByPhone(string phone)

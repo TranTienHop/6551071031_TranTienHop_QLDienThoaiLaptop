@@ -49,6 +49,7 @@ namespace _6551071031_TranTienHop_QLDienThoaiLaptop.UserControls
             pnlWarrantyGridCard = new Panel();
             dgvWarrantyHistory = new DataGridView();
             colWProductName = new DataGridViewTextBoxColumn();
+            colWImei = new DataGridViewTextBoxColumn();
             colWPurchaseDate = new DataGridViewTextBoxColumn();
             colWWarrantyPeriod = new DataGridViewTextBoxColumn();
             colWExpiryDate = new DataGridViewTextBoxColumn();
@@ -336,13 +337,13 @@ namespace _6551071031_TranTienHop_QLDienThoaiLaptop.UserControls
             lblWarrantySearch.Name = "lblWarrantySearch";
             lblWarrantySearch.Size = new Size(209, 15);
             lblWarrantySearch.TabIndex = 0;
-            lblWarrantySearch.Text = "Nhập mã hóa đơn hoặc số điện thoại";
+            lblWarrantySearch.Text = "Nhập IMEI/Serial, mã hóa đơn hoặc số điện thoại";
 
             txtWarrantySearch.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             txtWarrantySearch.Font = new Font("Segoe UI", 9.5F);
             txtWarrantySearch.Location = new Point(16, 32);
             txtWarrantySearch.Name = "txtWarrantySearch";
-            txtWarrantySearch.PlaceholderText = "Nhập mã hóa đơn (VD: HD-261207-01) hoặc số điện thoại khách hàng...";
+            txtWarrantySearch.PlaceholderText = "VD: 356938103019901 | HD-261207-01 | 0909 123 456";
             txtWarrantySearch.Size = new Size(880, 24);
             txtWarrantySearch.TabIndex = 1;
 
@@ -502,7 +503,7 @@ namespace _6551071031_TranTienHop_QLDienThoaiLaptop.UserControls
             dgvWarrantyHistory.ColumnHeadersDefaultCellStyle = dgvHeaderStyle2;
             dgvWarrantyHistory.ColumnHeadersHeight = 40;
             dgvWarrantyHistory.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
-            dgvWarrantyHistory.Columns.AddRange(new DataGridViewColumn[] { colWProductName, colWPurchaseDate, colWWarrantyPeriod, colWExpiryDate, colWWarrantyStatus });
+            dgvWarrantyHistory.Columns.AddRange(new DataGridViewColumn[] { colWProductName, colWImei, colWPurchaseDate, colWWarrantyPeriod, colWExpiryDate, colWWarrantyStatus });
             dgvCellStyle2.BackColor = Color.White;
             dgvCellStyle2.Font = new Font("Segoe UI", 9.5F);
             dgvCellStyle2.ForeColor = Color.FromArgb(15, 23, 42);
@@ -524,32 +525,38 @@ namespace _6551071031_TranTienHop_QLDienThoaiLaptop.UserControls
 
             colCenterStyle2.Alignment = DataGridViewContentAlignment.MiddleCenter;
 
-            colWProductName.FillWeight = 185F;
+            colWProductName.FillWeight = 150F;
             colWProductName.HeaderText = "Sản phẩm đã mua";
             colWProductName.Name = "colWProductName";
             colWProductName.ReadOnly = true;
 
+            colWImei.DefaultCellStyle = colCenterStyle2;
+            colWImei.FillWeight = 110F;
+            colWImei.HeaderText = "IMEI / Serial";
+            colWImei.Name = "colWImei";
+            colWImei.ReadOnly = true;
+
             colWPurchaseDate.DefaultCellStyle = colCenterStyle2;
-            colWPurchaseDate.FillWeight = 85F;
+            colWPurchaseDate.FillWeight = 75F;
             colWPurchaseDate.HeaderText = "Ngày mua";
             colWPurchaseDate.Name = "colWPurchaseDate";
             colWPurchaseDate.ReadOnly = true;
 
             colWWarrantyPeriod.DefaultCellStyle = colCenterStyle2;
-            colWWarrantyPeriod.FillWeight = 95F;
-            colWWarrantyPeriod.HeaderText = "Thời hạn bảo hành";
+            colWWarrantyPeriod.FillWeight = 80F;
+            colWWarrantyPeriod.HeaderText = "Thời hạn BH";
             colWWarrantyPeriod.Name = "colWWarrantyPeriod";
             colWWarrantyPeriod.ReadOnly = true;
 
             colWExpiryDate.DefaultCellStyle = colCenterStyle2;
-            colWExpiryDate.FillWeight = 100F;
-            colWExpiryDate.HeaderText = "Ngày hết hạn bảo hành";
+            colWExpiryDate.FillWeight = 90F;
+            colWExpiryDate.HeaderText = "Hết hạn BH";
             colWExpiryDate.Name = "colWExpiryDate";
             colWExpiryDate.ReadOnly = true;
 
             colWWarrantyStatus.DefaultCellStyle = colCenterStyle2;
-            colWWarrantyStatus.FillWeight = 95F;
-            colWWarrantyStatus.HeaderText = "Trạng thái bảo hành";
+            colWWarrantyStatus.FillWeight = 85F;
+            colWWarrantyStatus.HeaderText = "Trạng thái BH";
             colWWarrantyStatus.Name = "colWWarrantyStatus";
             colWWarrantyStatus.ReadOnly = true;
 
@@ -618,6 +625,7 @@ namespace _6551071031_TranTienHop_QLDienThoaiLaptop.UserControls
         private Label lblWarrantyGridTitle;
         private DataGridView dgvWarrantyHistory;
         private DataGridViewTextBoxColumn colWProductName;
+        private DataGridViewTextBoxColumn colWImei;
         private DataGridViewTextBoxColumn colWPurchaseDate;
         private DataGridViewTextBoxColumn colWWarrantyPeriod;
         private DataGridViewTextBoxColumn colWExpiryDate;

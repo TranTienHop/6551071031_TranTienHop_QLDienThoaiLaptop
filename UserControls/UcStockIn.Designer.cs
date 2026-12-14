@@ -41,8 +41,8 @@ namespace _6551071031_TranTienHop_QLDienThoaiLaptop.UserControls
             btnAddProduct = new Button();
             txtUnitPrice = new TextBox();
             lblUnitPrice = new Label();
-            nudQuantity = new NumericUpDown();
-            lblQuantity = new Label();
+            txtImei = new TextBox();
+            lblImei = new Label();
             cboSelectProduct = new ComboBox();
             lblSelectProduct = new Label();
             txtSearchProduct = new TextBox();
@@ -51,6 +51,7 @@ namespace _6551071031_TranTienHop_QLDienThoaiLaptop.UserControls
             dgvStockInItems = new DataGridView();
             colStockProductId = new DataGridViewTextBoxColumn();
             colStockProductName = new DataGridViewTextBoxColumn();
+            colStockImei = new DataGridViewTextBoxColumn();
             colStockQty = new DataGridViewTextBoxColumn();
             colStockUnitPrice = new DataGridViewTextBoxColumn();
             colStockLineTotal = new DataGridViewTextBoxColumn();
@@ -66,7 +67,6 @@ namespace _6551071031_TranTienHop_QLDienThoaiLaptop.UserControls
             pnlTopHeader.SuspendLayout();
             pnlStockInInfo.SuspendLayout();
             pnlProductSelector.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)nudQuantity).BeginInit();
             pnlDetailsGridCard.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)dgvStockInItems).BeginInit();
             pnlSummaryFooter.SuspendLayout();
@@ -94,9 +94,9 @@ namespace _6551071031_TranTienHop_QLDienThoaiLaptop.UserControls
             lblSubtitle.ForeColor = Color.FromArgb(100, 116, 139);
             lblSubtitle.Location = new Point(2, 30);
             lblSubtitle.Name = "lblSubtitle";
-            lblSubtitle.Size = new Size(560, 20);
+            lblSubtitle.Size = new Size(720, 20);
             lblSubtitle.TabIndex = 1;
-            lblSubtitle.Text = "Lập phiếu nhập hàng điện thoại & laptop từ nhà cung cấp chính hãng";
+            lblSubtitle.Text = "Nhập hàng theo IMEI/Serial — mỗi máy một mã, không trùng trong hệ thống";
 
             // pnlStockInInfo
             pnlStockInInfo.BackColor = Color.White;
@@ -206,8 +206,8 @@ namespace _6551071031_TranTienHop_QLDienThoaiLaptop.UserControls
             pnlProductSelector.Controls.Add(btnAddProduct);
             pnlProductSelector.Controls.Add(txtUnitPrice);
             pnlProductSelector.Controls.Add(lblUnitPrice);
-            pnlProductSelector.Controls.Add(nudQuantity);
-            pnlProductSelector.Controls.Add(lblQuantity);
+            pnlProductSelector.Controls.Add(txtImei);
+            pnlProductSelector.Controls.Add(lblImei);
             pnlProductSelector.Controls.Add(cboSelectProduct);
             pnlProductSelector.Controls.Add(lblSelectProduct);
             pnlProductSelector.Controls.Add(txtSearchProduct);
@@ -250,34 +250,32 @@ namespace _6551071031_TranTienHop_QLDienThoaiLaptop.UserControls
             cboSelectProduct.Items.AddRange(new object[] { "SP001 - iPhone 16 Pro Max 256GB", "SP002 - Samsung Galaxy S24 Ultra", "SP003 - MacBook Pro 14 M3 Pro", "SP004 - MacBook Air M3 13 inch", "SP005 - Dell XPS 13 9340 OLED" });
             cboSelectProduct.Location = new Point(268, 34);
             cboSelectProduct.Name = "cboSelectProduct";
-            cboSelectProduct.Size = new Size(282, 24);
+            cboSelectProduct.Size = new Size(258, 24);
             cboSelectProduct.TabIndex = 3;
 
-            lblQuantity.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-            lblQuantity.AutoSize = true;
-            lblQuantity.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
-            lblQuantity.ForeColor = Color.FromArgb(71, 85, 105);
-            lblQuantity.Location = new Point(564, 14);
-            lblQuantity.Name = "lblQuantity";
-            lblQuantity.Size = new Size(58, 15);
-            lblQuantity.TabIndex = 4;
-            lblQuantity.Text = "Số lượng";
+            lblImei.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            lblImei.AutoSize = true;
+            lblImei.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
+            lblImei.ForeColor = Color.FromArgb(71, 85, 105);
+            lblImei.Location = new Point(540, 14);
+            lblImei.Name = "lblImei";
+            lblImei.Size = new Size(78, 15);
+            lblImei.TabIndex = 4;
+            lblImei.Text = "IMEI / Serial";
 
-            nudQuantity.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-            nudQuantity.Font = new Font("Segoe UI", 9.5F);
-            nudQuantity.Location = new Point(564, 34);
-            nudQuantity.Maximum = new decimal(new int[] { 1000, 0, 0, 0 });
-            nudQuantity.Minimum = new decimal(new int[] { 1, 0, 0, 0 });
-            nudQuantity.Name = "nudQuantity";
-            nudQuantity.Size = new Size(84, 24);
-            nudQuantity.TabIndex = 5;
-            nudQuantity.Value = new decimal(new int[] { 5, 0, 0, 0 });
+            txtImei.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            txtImei.Font = new Font("Segoe UI", 9.5F);
+            txtImei.Location = new Point(540, 34);
+            txtImei.Name = "txtImei";
+            txtImei.PlaceholderText = "Nhập IMEI/Serial máy...";
+            txtImei.Size = new Size(140, 24);
+            txtImei.TabIndex = 5;
 
             lblUnitPrice.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             lblUnitPrice.AutoSize = true;
             lblUnitPrice.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
             lblUnitPrice.ForeColor = Color.FromArgb(71, 85, 105);
-            lblUnitPrice.Location = new Point(662, 14);
+            lblUnitPrice.Location = new Point(692, 14);
             lblUnitPrice.Name = "lblUnitPrice";
             lblUnitPrice.Size = new Size(81, 15);
             lblUnitPrice.TabIndex = 6;
@@ -285,9 +283,9 @@ namespace _6551071031_TranTienHop_QLDienThoaiLaptop.UserControls
 
             txtUnitPrice.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             txtUnitPrice.Font = new Font("Segoe UI", 9.5F);
-            txtUnitPrice.Location = new Point(662, 34);
+            txtUnitPrice.Location = new Point(692, 34);
             txtUnitPrice.Name = "txtUnitPrice";
-            txtUnitPrice.Size = new Size(146, 24);
+            txtUnitPrice.Size = new Size(110, 24);
             txtUnitPrice.TabIndex = 7;
             txtUnitPrice.Text = "29.500.000";
             txtUnitPrice.TextAlign = HorizontalAlignment.Right;
@@ -299,7 +297,7 @@ namespace _6551071031_TranTienHop_QLDienThoaiLaptop.UserControls
             btnAddProduct.FlatStyle = FlatStyle.Flat;
             btnAddProduct.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
             btnAddProduct.ForeColor = Color.White;
-            btnAddProduct.Location = new Point(822, 24);
+            btnAddProduct.Location = new Point(814, 24);
             btnAddProduct.Name = "btnAddProduct";
             btnAddProduct.Size = new Size(134, 38);
             btnAddProduct.TabIndex = 8;
@@ -313,7 +311,7 @@ namespace _6551071031_TranTienHop_QLDienThoaiLaptop.UserControls
             btnRemoveLine.FlatStyle = FlatStyle.Flat;
             btnRemoveLine.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
             btnRemoveLine.ForeColor = Color.White;
-            btnRemoveLine.Location = new Point(966, 24);
+            btnRemoveLine.Location = new Point(958, 24);
             btnRemoveLine.Name = "btnRemoveLine";
             btnRemoveLine.Size = new Size(94, 38);
             btnRemoveLine.TabIndex = 9;
@@ -443,7 +441,7 @@ namespace _6551071031_TranTienHop_QLDienThoaiLaptop.UserControls
             dgvStockInItems.ColumnHeadersDefaultCellStyle = dgvHeaderStyle;
             dgvStockInItems.ColumnHeadersHeight = 40;
             dgvStockInItems.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
-            dgvStockInItems.Columns.AddRange(new DataGridViewColumn[] { colStockProductId, colStockProductName, colStockQty, colStockUnitPrice, colStockLineTotal });
+            dgvStockInItems.Columns.AddRange(new DataGridViewColumn[] { colStockProductId, colStockProductName, colStockImei, colStockQty, colStockUnitPrice, colStockLineTotal });
             dgvCellStyle.BackColor = Color.White;
             dgvCellStyle.Font = new Font("Segoe UI", 9.5F);
             dgvCellStyle.ForeColor = Color.FromArgb(15, 23, 42);
@@ -467,30 +465,36 @@ namespace _6551071031_TranTienHop_QLDienThoaiLaptop.UserControls
             colRightStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
 
             colStockProductId.DefaultCellStyle = colCenterStyle;
-            colStockProductId.FillWeight = 75F;
-            colStockProductId.HeaderText = "Mã sản phẩm";
+            colStockProductId.FillWeight = 70F;
+            colStockProductId.HeaderText = "Mã SP";
             colStockProductId.Name = "colStockProductId";
             colStockProductId.ReadOnly = true;
 
-            colStockProductName.FillWeight = 195F;
+            colStockProductName.FillWeight = 160F;
             colStockProductName.HeaderText = "Tên sản phẩm";
             colStockProductName.Name = "colStockProductName";
             colStockProductName.ReadOnly = true;
 
+            colStockImei.DefaultCellStyle = colCenterStyle;
+            colStockImei.FillWeight = 130F;
+            colStockImei.HeaderText = "IMEI / Serial";
+            colStockImei.Name = "colStockImei";
+            colStockImei.ReadOnly = true;
+
             colStockQty.DefaultCellStyle = colCenterStyle;
-            colStockQty.FillWeight = 75F;
-            colStockQty.HeaderText = "Số lượng";
+            colStockQty.FillWeight = 50F;
+            colStockQty.HeaderText = "SL";
             colStockQty.Name = "colStockQty";
             colStockQty.ReadOnly = true;
 
             colStockUnitPrice.DefaultCellStyle = colRightStyle;
-            colStockUnitPrice.FillWeight = 110F;
+            colStockUnitPrice.FillWeight = 100F;
             colStockUnitPrice.HeaderText = "Đơn giá nhập";
             colStockUnitPrice.Name = "colStockUnitPrice";
             colStockUnitPrice.ReadOnly = true;
 
             colStockLineTotal.DefaultCellStyle = colRightStyle;
-            colStockLineTotal.FillWeight = 115F;
+            colStockLineTotal.FillWeight = 100F;
             colStockLineTotal.HeaderText = "Thành tiền";
             colStockLineTotal.Name = "colStockLineTotal";
             colStockLineTotal.ReadOnly = true;
@@ -511,7 +515,6 @@ namespace _6551071031_TranTienHop_QLDienThoaiLaptop.UserControls
             pnlStockInInfo.PerformLayout();
             pnlProductSelector.ResumeLayout(false);
             pnlProductSelector.PerformLayout();
-            ((System.ComponentModel.ISupportInitialize)nudQuantity).EndInit();
             pnlDetailsGridCard.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)dgvStockInItems).EndInit();
             pnlSummaryFooter.ResumeLayout(false);
@@ -539,8 +542,8 @@ namespace _6551071031_TranTienHop_QLDienThoaiLaptop.UserControls
         private TextBox txtSearchProduct;
         private Label lblSelectProduct;
         private ComboBox cboSelectProduct;
-        private Label lblQuantity;
-        private NumericUpDown nudQuantity;
+        private Label lblImei;
+        private TextBox txtImei;
         private Label lblUnitPrice;
         private TextBox txtUnitPrice;
         private Button btnAddProduct;
@@ -550,6 +553,7 @@ namespace _6551071031_TranTienHop_QLDienThoaiLaptop.UserControls
         private DataGridView dgvStockInItems;
         private DataGridViewTextBoxColumn colStockProductId;
         private DataGridViewTextBoxColumn colStockProductName;
+        private DataGridViewTextBoxColumn colStockImei;
         private DataGridViewTextBoxColumn colStockQty;
         private DataGridViewTextBoxColumn colStockUnitPrice;
         private DataGridViewTextBoxColumn colStockLineTotal;
