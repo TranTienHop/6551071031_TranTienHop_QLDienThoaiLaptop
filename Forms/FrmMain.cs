@@ -35,6 +35,7 @@ namespace _6551071031_TranTienHop_QLDienThoaiLaptop.Forms
             _pages[btnNavSales] = ("BÁN HÀNG", "Trang chủ / Bán hàng", () => new UcSalesOrder());
             _pages[btnNavCustomer] = ("QUẢN LÝ KHÁCH HÀNG", "Trang chủ / Quản lý khách hàng", () => new UcCustomer());
             _pages[btnNavReport] = ("THỐNG KÊ BÁO CÁO", "Trang chủ / Thống kê báo cáo", () => new UcReport());
+            _pages[btnNavEmployee] = ("QUẢN LÝ NHÂN VIÊN", "Trang chủ / Quản lý nhân viên", () => new UcEmployee());
             _loadedPages[btnNavOverview] = ucDashboard;
             _activeButton = btnNavOverview;
 

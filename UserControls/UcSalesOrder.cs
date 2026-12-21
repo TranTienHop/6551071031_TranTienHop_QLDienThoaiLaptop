@@ -38,7 +38,9 @@ namespace _6551071031_TranTienHop_QLDienThoaiLaptop.UserControls
             LoadSampleDisplayData();
             InitializeCards();
             RefreshCardStocks();
-            RegisterEvents();
+            txtSelectedQty.ReadOnly = true;
+            txtDiscount.KeyPress += MoneyHelper.AllowDigitsOnly;
+            txtDiscount.Leave += MoneyHelper.FormatOnLeave;
             RecalculateTotals();
         }
 
@@ -50,12 +52,88 @@ namespace _6551071031_TranTienHop_QLDienThoaiLaptop.UserControls
 
         private void InitializeCards()
         {
-            AddCard(pnlCard1, lblCardName1, lblCardPrice1, lblCardStock1, btnCardAdd1, "Điện thoại", "SP001");
-            AddCard(pnlCard2, lblCardName2, lblCardPrice2, lblCardStock2, btnCardAdd2, "Điện thoại", "SP002");
-            AddCard(pnlCard3, lblCardName3, lblCardPrice3, lblCardStock3, btnCardAdd3, "Laptop", "SP003");
-            AddCard(pnlCard4, lblCardName4, lblCardPrice4, lblCardStock4, btnCardAdd4, "Laptop", "SP004");
-            AddCard(pnlCard5, lblCardName5, lblCardPrice5, lblCardStock5, btnCardAdd5, "Laptop", "SP005");
-            AddCard(pnlCard6, lblCardName6, lblCardPrice6, lblCardStock6, btnCardAdd6, "Điện thoại", "SP007");
+            BuildCatalogCards();
+        }
+
+        private void BuildCatalogCards()
+        {
+            flpProductCards.SuspendLayout();
+            flpProductCards.Controls.Clear();
+            _cards.Clear();
+
+            foreach (var product in ProductCatalog.GetAll())
+            {
+                var panel = new Panel
+                {
+                    BackColor = Color.White,
+                    BorderStyle = BorderStyle.FixedSingle,
+                    Margin = new Padding(0, 0, 8, 8),
+                    Size = new Size(184, 226)
+                };
+
+                var pic = new PictureBox
+                {
+                    BackColor = Color.FromArgb(248, 250, 252),
+                    Location = new Point(10, 10),
+                    Size = new Size(162, 82),
+                    SizeMode = PictureBoxSizeMode.Zoom,
+                    Image = ProductCatalog.LoadImage(product.ImageFileName)
+                };
+
+                var lblName = new Label
+                {
+                    Font = new Font("Segoe UI", 9.5F, FontStyle.Bold),
+                    ForeColor = Color.FromArgb(15, 23, 42),
+                    Location = new Point(10, 98),
+                    Size = new Size(162, 36),
+                    Text = product.Name
+                };
+
+                var lblPrice = new Label
+                {
+                    Font = new Font("Segoe UI", 10F, FontStyle.Bold),
+                    ForeColor = Color.FromArgb(37, 99, 235),
+                    Location = new Point(10, 136),
+                    Size = new Size(162, 20),
+                    Text = MoneyHelper.ToMoney(product.SellingPrice)
+                };
+
+                var lblStock = new Label
+                {
+                    Font = new Font("Segoe UI", 8.5F),
+                    ForeColor = Color.FromArgb(100, 116, 139),
+                    Location = new Point(10, 158),
+                    Size = new Size(162, 18),
+                    Text = "Tồn kho: 0 máy"
+                };
+
+                var btnAdd = new Button
+                {
+                    BackColor = Color.FromArgb(30, 58, 95),
+                    Cursor = Cursors.Hand,
+                    FlatStyle = FlatStyle.Flat,
+                    Font = new Font("Segoe UI", 9F, FontStyle.Bold),
+                    ForeColor = Color.White,
+                    Location = new Point(10, 182),
+                    Size = new Size(162, 32),
+                    Text = "+ Thêm vào giỏ",
+                    UseVisualStyleBackColor = false
+                };
+                btnAdd.FlatAppearance.BorderSize = 0;
+                btnAdd.Click += BtnCardAdd_Click;
+
+                panel.Controls.Add(btnAdd);
+                panel.Controls.Add(lblStock);
+                panel.Controls.Add(lblPrice);
+                panel.Controls.Add(lblName);
+                panel.Controls.Add(pic);
+                flpProductCards.Controls.Add(panel);
+
+                AddCard(panel, lblName, lblPrice, lblStock, btnAdd, product.DeviceType, product.Id);
+            }
+
+            flpProductCards.ResumeLayout();
+            FilterCards();
         }
 
         private void AddCard(Panel panel, Label name, Label price, Label stock, Button addButton, string deviceType, string productId)
@@ -71,33 +149,31 @@ namespace _6551071031_TranTienHop_QLDienThoaiLaptop.UserControls
                 ProductId = productId
             };
             addButton.Tag = card;
-            addButton.Click += BtnCardAdd_Click;
             _cards.Add(card);
         }
 
-        private void RegisterEvents()
-        {
-            txtSearchProduct.TextChanged += (_, _) => FilterCards();
-            cboDeviceType.SelectedIndexChanged += (_, _) => FilterCards();
+        private void TxtSearchProduct_TextChanged(object? sender, EventArgs e) => FilterCards();
 
-            dgvCart.SelectionChanged += DgvCart_SelectionChanged;
-            dgvCart.KeyDown += DgvCart_KeyDown;
-            btnIncreaseQty.Click += (_, _) => MessageBox.Show(
+        private void CboDeviceType_SelectedIndexChanged(object? sender, EventArgs e) => FilterCards();
+
+        private void BtnIncreaseQty_Click(object? sender, EventArgs e)
+        {
+            MessageBox.Show(
                 "Mỗi dòng giỏ hàng là 1 máy theo IMEI.\nMuốn bán thêm máy cùng loại, hãy chọn IMEI khác từ danh sách sản phẩm.",
                 "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
-            btnDecreaseQty.Click += (_, _) => BtnRemoveCartItem_Click(this, EventArgs.Empty);
-            txtSelectedQty.ReadOnly = true;
-            btnRemoveCartItem.Click += BtnRemoveCartItem_Click;
+        }
 
-            txtCustomerPhone.KeyPress += TxtCustomerPhone_KeyPress;
-            txtDiscount.KeyPress += MoneyHelper.AllowDigitsOnly;
-            txtDiscount.Leave += MoneyHelper.FormatOnLeave;
-            txtDiscount.TextChanged += (_, _) => RecalculateTotals();
+        private void BtnDecreaseQty_Click(object? sender, EventArgs e) => BtnRemoveCartItem_Click(sender, e);
 
-            btnPay.Click += BtnPay_Click;
-            btnPrintInvoice.Click += BtnPrintInvoice_Click;
-            btnCancelOrder.Click += BtnCancelOrder_Click;
-            VisibleChanged += (_, _) => { if (Visible) RefreshCardStocks(); };
+        private void TxtDiscount_TextChanged(object? sender, EventArgs e) => RecalculateTotals();
+
+        private void UcSalesOrder_VisibleChanged(object? sender, EventArgs e)
+        {
+            if (Visible)
+            {
+                BuildCatalogCards();
+                RefreshCardStocks();
+            }
         }
 
         private void RefreshCardStocks()

@@ -4,50 +4,50 @@ namespace _6551071031_TranTienHop_QLDienThoaiLaptop.UserControls
 {
     public partial class UcStockIn : UserControl
     {
-        private static readonly Dictionary<string, decimal> ImportPrices = new()
-        {
-            ["SP001"] = 29_500_000,
-            ["SP002"] = 24_200_000,
-            ["SP003"] = 43_500_000,
-            ["SP004"] = 28_900_000,
-            ["SP005"] = 37_800_000
-        };
-
         private readonly List<string> _allProducts = new();
         private int _receiptSequence = 1;
 
         public UcStockIn()
         {
             InitializeComponent();
-            _allProducts.AddRange(cboSelectProduct.Items.Cast<string>());
+            RefreshProductChoices();
             LoadSampleDisplayRows();
-            RegisterEvents();
+            VisibleChanged += (_, _) => { if (Visible) RefreshProductChoices(); };
+            txtUnitPrice.KeyPress += MoneyHelper.AllowDigitsOnly;
+            txtUnitPrice.Leave += MoneyHelper.FormatOnLeave;
             RecalculateTotals();
+        }
+
+        private void RefreshProductChoices()
+        {
+            var currentId = ParseSelectedProduct().Id;
+            _allProducts.Clear();
+            _allProducts.AddRange(ProductCatalog.GetAll().Select(p => $"{p.Id} - {p.Name}"));
+
+            var keyword = txtSearchProduct.Text.Trim();
+            var matches = _allProducts
+                .Where(p => keyword.Length == 0 || p.Contains(keyword, StringComparison.OrdinalIgnoreCase))
+                .ToArray();
+
+            cboSelectProduct.BeginUpdate();
+            cboSelectProduct.Items.Clear();
+            cboSelectProduct.Items.AddRange(matches);
+            cboSelectProduct.EndUpdate();
+
+            if (matches.Length > 0)
+            {
+                var idx = currentId != null ? Array.FindIndex(matches, m => m.StartsWith(currentId + " ", StringComparison.OrdinalIgnoreCase)) : 0;
+                cboSelectProduct.SelectedIndex = idx >= 0 ? idx : 0;
+            }
         }
 
         private void LoadSampleDisplayRows()
         {
             cboSupplier.SelectedIndex = 0;
-            cboSelectProduct.SelectedIndex = 0;
 
-            dgvStockInItems.Rows.Add("SP001", "iPhone 16 Pro Max 256GB Titan", "356938103018801", "1", "29.500.000 đ", "29.500.000 đ");
-            dgvStockInItems.Rows.Add("SP004", "MacBook Air M3 13 inch 16GB/512GB", "C02YQ0AIR801", "1", "28.900.000 đ", "28.900.000 đ");
-            dgvStockInItems.Rows.Add("SP007", "Xiaomi 14 Ultra 5G 512GB", "861234567890801", "1", "21.900.000 đ", "21.900.000 đ");
-        }
-
-        private void RegisterEvents()
-        {
-            txtSearchProduct.TextChanged += TxtSearchProduct_TextChanged;
-            cboSelectProduct.SelectedIndexChanged += CboSelectProduct_SelectedIndexChanged;
-            txtUnitPrice.KeyPress += MoneyHelper.AllowDigitsOnly;
-            txtUnitPrice.Leave += MoneyHelper.FormatOnLeave;
-            txtImei.KeyDown += TxtImei_KeyDown;
-
-            btnAddProduct.Click += BtnAddProduct_Click;
-            btnRemoveLine.Click += BtnRemoveLine_Click;
-            dgvStockInItems.KeyDown += DgvStockInItems_KeyDown;
-            btnSaveReceipt.Click += BtnSaveReceipt_Click;
-            btnCancelReceipt.Click += BtnCancelReceipt_Click;
+            dgvStockInItems.Rows.Add("SP006", "iPhone 16 Pro Max 256GB", "356938103018801", "1", "29.500.000 đ", "29.500.000 đ");
+            dgvStockInItems.Rows.Add("SP011", "MacBook Air M3 13 inch 16GB/512GB", "C02YQ0AIR801", "1", "28.900.000 đ", "28.900.000 đ");
+            dgvStockInItems.Rows.Add("SP007", "iPhone 17 256GB", "861234567890801", "1", "21.900.000 đ", "21.900.000 đ");
         }
 
         private void TxtImei_KeyDown(object? sender, KeyEventArgs e)
@@ -84,9 +84,10 @@ namespace _6551071031_TranTienHop_QLDienThoaiLaptop.UserControls
         private void CboSelectProduct_SelectedIndexChanged(object? sender, EventArgs e)
         {
             var (productId, _) = ParseSelectedProduct();
-            if (productId != null && ImportPrices.TryGetValue(productId, out var price))
+            var product = ProductCatalog.FindById(productId);
+            if (product != null)
             {
-                txtUnitPrice.Text = MoneyHelper.ToNumber(price);
+                txtUnitPrice.Text = MoneyHelper.ToNumber(product.ImportPrice);
             }
         }
 

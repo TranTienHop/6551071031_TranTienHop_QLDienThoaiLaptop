@@ -47,30 +47,6 @@ namespace _6551071031_TranTienHop_QLDienThoaiLaptop.Helpers
         private static readonly object Sync = new();
         private static readonly Dictionary<string, DeviceUnit> Units = new(StringComparer.OrdinalIgnoreCase);
 
-        private static readonly Dictionary<string, int> WarrantyByProduct = new(StringComparer.OrdinalIgnoreCase)
-        {
-            ["SP001"] = 12,
-            ["SP002"] = 12,
-            ["SP003"] = 12,
-            ["SP004"] = 12,
-            ["SP005"] = 24,
-            ["SP006"] = 24,
-            ["SP007"] = 18,
-            ["SP008"] = 36
-        };
-
-        private static readonly Dictionary<string, string> ProductNames = new(StringComparer.OrdinalIgnoreCase)
-        {
-            ["SP001"] = "iPhone 16 Pro Max 256GB",
-            ["SP002"] = "Samsung Galaxy S24 Ultra",
-            ["SP003"] = "MacBook Pro 14 M3 Pro",
-            ["SP004"] = "MacBook Air M3 13 inch",
-            ["SP005"] = "Dell XPS 13 9340 OLED",
-            ["SP006"] = "Asus ROG Zephyrus G14",
-            ["SP007"] = "Xiaomi 14 Ultra 5G",
-            ["SP008"] = "Lenovo ThinkPad X1 Carbon"
-        };
-
         static ImeiStore()
         {
             Seed();
@@ -86,10 +62,10 @@ namespace _6551071031_TranTienHop_QLDienThoaiLaptop.Helpers
         }
 
         public static int GetWarrantyMonths(string productId) =>
-            WarrantyByProduct.TryGetValue(productId, out var months) ? months : 12;
+            ProductCatalog.FindById(productId)?.WarrantyMonths ?? 12;
 
         public static string GetProductName(string productId) =>
-            ProductNames.TryGetValue(productId, out var name) ? name : productId;
+            ProductCatalog.FindById(productId)?.Name ?? productId;
 
         public static DeviceUnit? Find(string? imei)
         {
@@ -216,39 +192,56 @@ namespace _6551071031_TranTienHop_QLDienThoaiLaptop.Helpers
 
         private static void Seed()
         {
-            // Tồn kho mẫu theo IMEI
-            TryAdd("356938103011001", "SP001", "iPhone 16 Pro Max 256GB", new DateTime(2026, 11, 1));
-            TryAdd("356938103011002", "SP001", "iPhone 16 Pro Max 256GB", new DateTime(2026, 11, 1));
-            TryAdd("356938103011003", "SP001", "iPhone 16 Pro Max 256GB", new DateTime(2026, 11, 5));
-            TryAdd("356938103022001", "SP002", "Samsung Galaxy S24 Ultra", new DateTime(2026, 11, 2));
-            TryAdd("356938103022002", "SP002", "Samsung Galaxy S24 Ultra", new DateTime(2026, 11, 2));
-            TryAdd("C02YQ0ABCDEF", "SP003", "MacBook Pro 14 M3 Pro", new DateTime(2026, 10, 20));
-            TryAdd("C02YQ0ABCDEG", "SP003", "MacBook Pro 14 M3 Pro", new DateTime(2026, 10, 20));
-            TryAdd("C02YQ0AIR001", "SP004", "MacBook Air M3 13 inch", new DateTime(2026, 11, 10));
-            TryAdd("DXPS93400001", "SP005", "Dell XPS 13 9340 OLED", new DateTime(2026, 11, 12));
-            TryAdd("861234567890123", "SP007", "Xiaomi 14 Ultra 5G", new DateTime(2026, 11, 15));
-            TryAdd("861234567890124", "SP007", "Xiaomi 14 Ultra 5G", new DateTime(2026, 11, 15));
+            // Tồn kho mẫu theo IMEI/Serial cho 15 sản phẩm tương ứng thư mục images/
+            TryAdd("356938103001001", "SP001", "iPhone 14 128GB", new DateTime(2026, 11, 1));
+            TryAdd("356938103001002", "SP001", "iPhone 14 128GB", new DateTime(2026, 11, 1));
+            TryAdd("356938103002001", "SP002", "iPhone 14 Pro Max 256GB", new DateTime(2026, 11, 2));
+            TryAdd("356938103002002", "SP002", "iPhone 14 Pro Max 256GB", new DateTime(2026, 11, 2));
+            TryAdd("356938103003001", "SP003", "iPhone 15 128GB", new DateTime(2026, 11, 3));
+            TryAdd("356938103003002", "SP003", "iPhone 15 128GB", new DateTime(2026, 11, 3));
+            TryAdd("356938103004001", "SP004", "iPhone 15 Pro Max 256GB", new DateTime(2026, 11, 4));
+            TryAdd("356938103004002", "SP004", "iPhone 15 Pro Max 256GB", new DateTime(2026, 11, 4));
+            TryAdd("356938103005001", "SP005", "iPhone 16 128GB", new DateTime(2026, 11, 5));
+            TryAdd("356938103005002", "SP005", "iPhone 16 128GB", new DateTime(2026, 11, 5));
+            TryAdd("356938103006001", "SP006", "iPhone 16 Pro Max 256GB", new DateTime(2026, 11, 6));
+            TryAdd("356938103006002", "SP006", "iPhone 16 Pro Max 256GB", new DateTime(2026, 11, 6));
+            TryAdd("356938103006003", "SP006", "iPhone 16 Pro Max 256GB", new DateTime(2026, 11, 6));
+            TryAdd("356938103007001", "SP007", "iPhone 17 256GB", new DateTime(2026, 11, 7));
+            TryAdd("356938103008001", "SP008", "iPhone 18 256GB", new DateTime(2026, 11, 8));
+            TryAdd("356938103009001", "SP009", "iPhone 18 Pro Max 512GB", new DateTime(2026, 11, 9));
+            TryAdd("356938103010001", "SP010", "iPhone SE (2020) 64GB", new DateTime(2026, 11, 10));
+            TryAdd("C02YQ0AIR001", "SP011", "MacBook Air M3 13 inch 16GB/512GB", new DateTime(2026, 11, 11));
+            TryAdd("C02YQ0AIR003", "SP011", "MacBook Air M3 13 inch 16GB/512GB", new DateTime(2026, 11, 11));
+            TryAdd("C02YQ0AIRM401", "SP012", "MacBook Air M4 13 inch 16GB/512GB", new DateTime(2026, 11, 12));
+            TryAdd("C02YQ0MBPM301", "SP013", "MacBook Pro 14 M3 16GB/512GB", new DateTime(2026, 11, 13));
+            TryAdd("C02YQ0MBPM401", "SP014", "MacBook Pro 14 M4 16GB/512GB", new DateTime(2026, 11, 14));
+            TryAdd("C02YQ0MBPM501", "SP015", "MacBook Pro 16 M5 24GB/1TB", new DateTime(2026, 11, 15));
 
-            // Máy đã bán — dùng cho tra cứu bảo hành theo ngày mua
-            TryAdd("356938103019901", "SP001", "iPhone 16 Pro Max 256GB Titan", new DateTime(2026, 9, 1));
+            // Máy đã bán — tra cứu BH theo IMEI / hóa đơn / SĐT (còn hạn + hết hạn)
+            // KH001 — 3 máy (1 hết BH, 2 còn BH); có HD-261207-01 khớp Dashboard
+            TryAdd("356938103019901", "SP006", "iPhone 16 Pro Max 256GB", new DateTime(2026, 9, 1));
             TrySell("356938103019901", "HD-261015-01", "Nguyễn Minh Tuấn", "0909123456", new DateTime(2026, 10, 15));
 
-            TryAdd("C02YQ0AIR999", "SP004", "MacBook Air M3 13 inch 16GB/512GB", new DateTime(2025, 2, 1));
+            TryAdd("C02YQ0AIR999", "SP011", "MacBook Air M3 13 inch 16GB/512GB", new DateTime(2025, 2, 1));
             TrySell("C02YQ0AIR999", "HD-250302-01", "Nguyễn Minh Tuấn", "0909123456", new DateTime(2025, 3, 2));
 
-            TryAdd("DXPS93400999", "SP005", "Dell XPS 13 9340 Core Ultra 7", new DateTime(2026, 10, 1));
-            TrySell("DXPS93400999", "HD-261120-01", "Nguyễn Minh Tuấn", "0909123456", new DateTime(2026, 11, 20));
+            TryAdd("C02YQ0MBPM499", "SP014", "MacBook Pro 14 M4 16GB/512GB", new DateTime(2026, 10, 1));
+            TrySell("C02YQ0MBPM499", "HD-261120-01", "Nguyễn Minh Tuấn", "0909123456", new DateTime(2026, 11, 20));
 
-            TryAdd("C02YQ0AIR002", "SP004", "MacBook Air M3 13 inch 16GB/512GB", new DateTime(2026, 11, 20));
+            TryAdd("356938103019902", "SP006", "iPhone 16 Pro Max 256GB", new DateTime(2026, 11, 20));
+            TrySell("356938103019902", "HD-261207-01", "Nguyễn Minh Tuấn", "0909123456", new DateTime(2026, 12, 7));
+
+            // KH002..KH005 — khớp Dashboard HD-261207-02..05
+            TryAdd("C02YQ0AIR002", "SP011", "MacBook Air M3 13 inch 16GB/512GB", new DateTime(2026, 11, 20));
             TrySell("C02YQ0AIR002", "HD-261207-02", "Trần Thị Lan Anh", "0912345678", new DateTime(2026, 12, 7));
 
-            TryAdd("C02YQ0ABCDEF9", "SP003", "MacBook Pro 14 M3 Pro 18GB/512GB", new DateTime(2026, 11, 20));
+            TryAdd("C02YQ0ABCDEF9", "SP013", "MacBook Pro 14 M3 16GB/512GB", new DateTime(2026, 11, 20));
             TrySell("C02YQ0ABCDEF9", "HD-261207-03", "Lê Hoàng Nam", "0988776655", new DateTime(2026, 12, 7));
 
-            TryAdd("356938103022099", "SP002", "Samsung Galaxy S24 Ultra 256GB", new DateTime(2026, 11, 20));
+            TryAdd("356938103022099", "SP004", "iPhone 15 Pro Max 256GB", new DateTime(2026, 11, 20));
             TrySell("356938103022099", "HD-261207-04", "Phạm Quốc Bảo", "0934555222", new DateTime(2026, 12, 7));
 
-            TryAdd("861234567890199", "SP007", "Xiaomi 14 Ultra 5G 512GB", new DateTime(2026, 11, 20));
+            TryAdd("861234567890199", "SP005", "iPhone 16 128GB", new DateTime(2026, 11, 20));
             TrySell("861234567890199", "HD-261207-05", "Võ Ngọc Hân", "0977889900", new DateTime(2026, 12, 7));
         }
 

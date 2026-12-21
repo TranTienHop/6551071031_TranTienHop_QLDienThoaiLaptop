@@ -11,7 +11,7 @@ namespace _6551071031_TranTienHop_QLDienThoaiLaptop
         static void Main()
         {
             ApplicationConfiguration.Initialize();
-            Application.Run(new FrmMain());
+            Application.Run(new FrmLogin());
         }
     }
 }

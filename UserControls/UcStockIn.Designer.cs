@@ -499,6 +499,16 @@ namespace _6551071031_TranTienHop_QLDienThoaiLaptop.UserControls
             colStockLineTotal.Name = "colStockLineTotal";
             colStockLineTotal.ReadOnly = true;
 
+            // Events
+            txtSearchProduct.TextChanged += TxtSearchProduct_TextChanged;
+            cboSelectProduct.SelectedIndexChanged += CboSelectProduct_SelectedIndexChanged;
+            txtImei.KeyDown += TxtImei_KeyDown;
+            btnAddProduct.Click += BtnAddProduct_Click;
+            btnRemoveLine.Click += BtnRemoveLine_Click;
+            dgvStockInItems.KeyDown += DgvStockInItems_KeyDown;
+            btnSaveReceipt.Click += BtnSaveReceipt_Click;
+            btnCancelReceipt.Click += BtnCancelReceipt_Click;
+
             // UcStockIn
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;

@@ -1,17 +1,54 @@
+using _6551071031_TranTienHop_QLDienThoaiLaptop.Helpers;
+
 namespace _6551071031_TranTienHop_QLDienThoaiLaptop.Forms
 {
     public partial class FrmLogin : Form
     {
-        private static readonly Dictionary<string, (string Password, string FullName, string Role)> Accounts = new(StringComparer.OrdinalIgnoreCase)
+        private readonly CheckBox _chkShowPassword = new()
         {
-            ["admin"] = ("123", "Trần Tiến Hợp", "Quản trị viên"),
-            ["nhanvien"] = ("123", "Nguyễn Văn An", "Nhân viên bán hàng")
+            AutoSize = true,
+            Font = new Font("Segoe UI", 9.5F),
+            ForeColor = Color.FromArgb(51, 65, 85),
+            Location = new Point(295, 243),
+            Text = "Hiện mật khẩu",
+            UseVisualStyleBackColor = true
+        };
+
+        private readonly Label _lblAccountHint = new()
+        {
+            Font = new Font("Segoe UI", 8.5F, FontStyle.Italic),
+            ForeColor = Color.FromArgb(100, 116, 139),
+            Location = new Point(30, 448),
+            Size = new Size(420, 28),
+            Text = "Tài khoản mẫu: admin / 123  |  nhanvien / 123",
+            TextAlign = ContentAlignment.MiddleCenter
         };
 
         public FrmLogin()
         {
             InitializeComponent();
+            grpLogin.Controls.Add(_chkShowPassword);
+            grpLogin.Controls.Add(_lblAccountHint);
+            LoadImages();
             RegisterEvents();
+        }
+
+        private void LoadImages()
+        {
+            var logo = ProductCatalog.LoadImage("mkproM4.png");
+            if (logo != null)
+            {
+                picLogo.BackColor = Color.White;
+                picLogo.Image = logo;
+            }
+
+            var illustration = ProductCatalog.LoadImage("ip16promax.png");
+            if (illustration != null)
+            {
+                picIllustration.BackColor = Color.White;
+                picIllustration.Image = illustration;
+                lblIllustrationHint.Visible = false;
+            }
         }
 
         private void RegisterEvents()
@@ -21,6 +58,8 @@ namespace _6551071031_TranTienHop_QLDienThoaiLaptop.Forms
             btnLogin.Click += BtnLogin_Click;
             txtUsername.TextChanged += (_, _) => ResetMessage();
             txtPassword.TextChanged += (_, _) => ResetMessage();
+            _chkShowPassword.CheckedChanged += (_, _) =>
+                txtPassword.PasswordChar = _chkShowPassword.Checked ? '\0' : '*';
         }
 
         private void BtnLogin_Click(object? sender, EventArgs e)
@@ -42,9 +81,10 @@ namespace _6551071031_TranTienHop_QLDienThoaiLaptop.Forms
                 return;
             }
 
-            if (!Accounts.TryGetValue(username, out var account) || account.Password != password)
+            var (account, authError) = EmployeeStore.Authenticate(username, password);
+            if (account == null)
             {
-                ShowError("Tên đăng nhập hoặc mật khẩu không đúng.");
+                ShowError(authError ?? "Tên đăng nhập hoặc mật khẩu không đúng.");
                 txtPassword.SelectAll();
                 txtPassword.Focus();
                 return;

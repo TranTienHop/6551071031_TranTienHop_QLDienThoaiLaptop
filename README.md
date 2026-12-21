@@ -68,7 +68,11 @@ Hệ thống quản lý bán hàng, nhập kho, bảo hành và nhân sự dành
 ## 🛠️ Yêu cầu hệ thống
 
 - **Hệ điều hành:** Windows 10 / 11 (64-bit)
+<<<<<<< HEAD
 - **Runtime:** [.NET 10.0 Desktop Runtime](https://dotnet.microsoft.com/en-us/download/dotnet/10.0)
+=======
+- **Runtime:** [.NET 10.0 Desktop Runtime](https://dotnet.microsoft.com/en-us/download/dotnet/10.0) (hoặc chạy bản đóng gói kèm runtime nếu có)
+>>>>>>> a9ef36a (Update buoi 3)
 - **Công cụ phát triển:** Visual Studio 2022 / 2026 (workload `.NET Desktop Development`)
 
 ---
@@ -111,8 +115,13 @@ Hệ thống quản lý bán hàng, nhập kho, bảo hành và nhân sự dành
 │   └── MoneyHelper.cs           # Định dạng tiền tệ & xuất CSV
 ├── images/                      # Ảnh sản phẩm hiển thị trên giao diện
 ├── Program.cs                   # Điểm khởi chạy ứng dụng (FrmLogin)
+<<<<<<< HEAD
 ├── TranTienHop_QLDienThoaiLaptop.csproj
 ├── TranTienHop_QLDienThoaiLaptop.slnx
+=======
+├── 6551071031_TranTienHop_QLDienThoaiLaptop.csproj
+├── 6551071031_TranTienHop_QLDienThoaiLaptop.slnx
+>>>>>>> a9ef36a (Update buoi 3)
 └── README.md
 ```
 ```

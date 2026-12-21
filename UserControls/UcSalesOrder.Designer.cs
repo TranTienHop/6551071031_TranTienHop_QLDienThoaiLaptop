@@ -967,6 +967,27 @@ namespace _6551071031_TranTienHop_QLDienThoaiLaptop.UserControls
             // UcSalesOrder
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
+            // Events
+            txtSearchProduct.TextChanged += TxtSearchProduct_TextChanged;
+            cboDeviceType.SelectedIndexChanged += CboDeviceType_SelectedIndexChanged;
+            btnCardAdd1.Click += BtnCardAdd_Click;
+            btnCardAdd2.Click += BtnCardAdd_Click;
+            btnCardAdd3.Click += BtnCardAdd_Click;
+            btnCardAdd4.Click += BtnCardAdd_Click;
+            btnCardAdd5.Click += BtnCardAdd_Click;
+            btnCardAdd6.Click += BtnCardAdd_Click;
+            dgvCart.SelectionChanged += DgvCart_SelectionChanged;
+            dgvCart.KeyDown += DgvCart_KeyDown;
+            btnIncreaseQty.Click += BtnIncreaseQty_Click;
+            btnDecreaseQty.Click += BtnDecreaseQty_Click;
+            btnRemoveCartItem.Click += BtnRemoveCartItem_Click;
+            txtCustomerPhone.KeyPress += TxtCustomerPhone_KeyPress;
+            txtDiscount.TextChanged += TxtDiscount_TextChanged;
+            btnPay.Click += BtnPay_Click;
+            btnPrintInvoice.Click += BtnPrintInvoice_Click;
+            btnCancelOrder.Click += BtnCancelOrder_Click;
+            VisibleChanged += UcSalesOrder_VisibleChanged;
+
             BackColor = Color.FromArgb(241, 245, 249);
             Controls.Add(tlpSalesRoot);
             Name = "UcSalesOrder";

@@ -560,6 +560,17 @@ namespace _6551071031_TranTienHop_QLDienThoaiLaptop.UserControls
             colWWarrantyStatus.Name = "colWWarrantyStatus";
             colWWarrantyStatus.ReadOnly = true;
 
+            // Events
+            txtSearchCustomer.TextChanged += TxtSearchCustomer_TextChanged;
+            btnAddCustomer.Click += BtnAddCustomer_Click;
+            btnEditCustomer.Click += BtnEditCustomer_Click;
+            btnDeleteCustomer.Click += BtnDeleteCustomer_Click;
+            btnDetailCustomer.Click += BtnDetailCustomer_Click;
+            dgvCustomers.CellDoubleClick += DgvCustomers_CellDoubleClick;
+            dgvCustomers.KeyDown += DgvCustomers_KeyDown;
+            btnLookupWarranty.Click += BtnLookupWarranty_Click;
+            txtWarrantySearch.KeyDown += TxtWarrantySearch_KeyDown;
+
             // UcCustomer
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;

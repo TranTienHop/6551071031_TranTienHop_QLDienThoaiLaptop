@@ -10,7 +10,6 @@ namespace _6551071031_TranTienHop_QLDienThoaiLaptop.UserControls
         {
             InitializeComponent();
             LoadSampleDisplayRows();
-            RegisterEvents();
         }
 
         private void LoadSampleDisplayRows()
@@ -29,18 +28,14 @@ namespace _6551071031_TranTienHop_QLDienThoaiLaptop.UserControls
             lblWInvoiceValue.Text = "Theo IMEI đã bán";
         }
 
-        private void RegisterEvents()
-        {
-            txtSearchCustomer.TextChanged += (_, _) => FilterCustomers();
-            btnAddCustomer.Click += BtnAddCustomer_Click;
-            btnEditCustomer.Click += BtnEditCustomer_Click;
-            btnDeleteCustomer.Click += BtnDeleteCustomer_Click;
-            btnDetailCustomer.Click += BtnDetailCustomer_Click;
-            dgvCustomers.CellDoubleClick += (_, e) => { if (e.RowIndex >= 0) BtnEditCustomer_Click(this, e); };
-            dgvCustomers.KeyDown += DgvCustomers_KeyDown;
+        private void TxtSearchCustomer_TextChanged(object? sender, EventArgs e) => FilterCustomers();
 
-            btnLookupWarranty.Click += BtnLookupWarranty_Click;
-            txtWarrantySearch.KeyDown += TxtWarrantySearch_KeyDown;
+        private void DgvCustomers_CellDoubleClick(object? sender, DataGridViewCellEventArgs e)
+        {
+            if (e.RowIndex >= 0)
+            {
+                BtnEditCustomer_Click(sender, e);
+            }
         }
 
         private void FilterCustomers()
