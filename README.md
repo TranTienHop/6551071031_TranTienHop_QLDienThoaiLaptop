@@ -115,13 +115,11 @@ Hệ thống quản lý bán hàng, nhập kho, bảo hành và nhân sự dành
 │   └── MoneyHelper.cs           # Định dạng tiền tệ & xuất CSV
 ├── images/                      # Ảnh sản phẩm hiển thị trên giao diện
 ├── Program.cs                   # Điểm khởi chạy ứng dụng (FrmLogin)
-<<<<<<< HEAD
 ├── TranTienHop_QLDienThoaiLaptop.csproj
 ├── TranTienHop_QLDienThoaiLaptop.slnx
 =======
-├── 6551071031_TranTienHop_QLDienThoaiLaptop.csproj
-├── 6551071031_TranTienHop_QLDienThoaiLaptop.slnx
->>>>>>> a9ef36a (Update buoi 3)
+├── TranTienHop_QLDienThoaiLaptop.csproj
+├── TranTienHop_QLDienThoaiLaptop.slnx
 └── README.md
 ```
 ```
